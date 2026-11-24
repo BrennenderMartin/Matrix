@@ -19,7 +19,7 @@ class Obstacle:
         return np.array([
             [0, 0], 
             self.directionx, 
-            self.directionx + self.directiony, 
+            #self.directionx + self.directiony, 
             self.directiony
         ])
 
@@ -37,19 +37,20 @@ class Obstacle:
     def checkTwoPlayers(self, p: PlayerMatrix, e: PlayerMatrix) -> tuple[bool, np.ndarray]:
         #print(np.array([e.position - p.position, self.directionx]))
         #print(np.array(self.verticy - p.position))
+        d: np.ndarray = e.position - p.position
 
         solx: np.ndarray = np.linalg.solve(
             np.array([
-                e.position - p.position,
-                self.directionx
+                [d[0], self.directionx[0]],
+                [d[1], self.directionx[1]]
             ]), 
             np.array(self.verticy - p.position)
         )
 
         soly: np.ndarray = np.linalg.solve(
             np.array([
-                e.position - p.position,
-                self.directiony
+                [d[0], self.directiony[0]],
+                [d[1], self.directiony[1]]
             ]), 
             np.array(self.verticy - p.position)
         )

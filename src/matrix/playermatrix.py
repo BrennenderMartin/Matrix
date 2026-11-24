@@ -61,11 +61,12 @@ class PlayerMatrix:
 
 
 
-    def drawChar(self, screen: pg.Surface, color: pg.Color) -> None:
+    def drawChar(self, screen: pg.Surface, color: pg.Color, view: bool = True) -> None:
         pg.draw.circle(screen, color, self.getPosition(), 5) # type: ignore
         #pg.draw.circle(screen, color, self.getPosition(self.pov), 2) # type: ignore
-        pg.draw.line(screen, color, self.getPosition(), self.getPosition(self.pov), width=3) # type: ignore
-        pg.draw.polygon(screen, color, self.getFOVPointsToDraw(), 2) # type: ignore
+        if view:
+            pg.draw.line(screen, color, self.getPosition(), self.getPosition(self.pov), width=3) # type: ignore
+            pg.draw.polygon(screen, color, self.getFOVPointsToDraw(), 2) # type: ignore
 
     def getFOVPoints(self, scale: int | None = None) -> np.ndarray:
         if scale is None: scale = 100
@@ -95,8 +96,11 @@ class PlayerMatrix:
 
         acos = round(scaleProduct / totalLength, 5)
         if acos > 1: math.floor(acos)
-        
-        return round(math.degrees(math.acos(acos)), 3)
+        try:
+            return round(math.degrees(math.acos(acos)), 3)
+        except ValueError:
+            print("You Lost!")
+            exit(0)
 
     def checkIfPointInFOV(self, point: np.ndarray) -> bool:
         return self.checkAngle(point) < self.FOVwidth

@@ -93,10 +93,12 @@ while running:
     pg.draw.line(screen, co.BLACK, (c.SCREEN_MID_WIDTH, 0), (c.SCREEN_MID_WIDTH, c.SCREEN_HEIGHT), 2)
 
     if e.checkIfPointInFOV(p.position):
-        if o.checkTwoPlayers(e, p)[0]:
-            pg.draw.line(screen, co.BG, p.getPosition(), e.getPosition(), 2) # type: ignore
-        else:
+        print(o.checkTwoPlayers(e,p)[1])
+        if not o.checkTwoPlayers(e, p)[0]:
             pg.draw.line(screen, co.GREEN, p.getPosition(), e.getPosition(), 2) # type: ignore
+            
+        else:
+            pg.draw.line(screen, co.BG, p.getPosition(), e.getPosition(), 2) # type: ignore
 
     pInEFOV = False
     if e.checkIfPointInFOV(p.position) and not o.checkTwoPlayers(p, e)[0]:
@@ -106,7 +108,7 @@ while running:
         if pInEFOV:
             pInEFOV = False
             e.setDirection(p.position - e.position)
-    p.drawChar(screen, co.BLUE)
+    p.drawChar(screen, co.BLUE, False)
     e.drawChar(screen, co.PINK)
     o.draw(screen, co.KIWII)
     
