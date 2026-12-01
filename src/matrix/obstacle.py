@@ -2,24 +2,28 @@ import numpy as np
 #import math
 import pygame as pg
 from src.matrix.playermatrix import PlayerMatrix
-import src.matrix.data.constants as c
+from src.matrix.data import(
+    constants as c,
+    colours as co
+)
 
 class Obstacle:
     def __init__(self, verticies: list[list[float | int]]) -> None:
         self.verticy: np.ndarray = np.array(verticies[0])
         self.directionx: np.ndarray = np.array(verticies[1])
         self.directiony: np.ndarray = np.array(verticies[2])
+        c.obstacles.append(self) # type: ignore
 
 
 
     def draw(self, screen: pg.Surface, color: pg.Color) -> None:
         pg.draw.polygon(screen, color, self.getVerticiesPostitions()) # type: ignore
+        pg.draw.line(screen, co.BLACK, self.verticy + self.directionx, self.verticy + self.directiony, 3) # type: ignore
 
     def getVerticies(self) -> np.ndarray:
         return np.array([
             [0, 0], 
             self.directionx, 
-            #self.directionx + self.directiony, 
             self.directiony
         ])
 
@@ -41,23 +45,23 @@ class Obstacle:
 
         solx: np.ndarray = np.linalg.solve(
             np.array([
-                [d[0], self.directionx[0]],
-                [d[1], self.directionx[1]]
+                [d[0], -self.directionx[0]],
+                [d[1], -self.directionx[1]]
             ]), 
             np.array(self.verticy - p.position)
         )
 
         soly: np.ndarray = np.linalg.solve(
             np.array([
-                [d[0], self.directiony[0]],
-                [d[1], self.directiony[1]]
+                [d[0], -self.directiony[0]],
+                [d[1], -self.directiony[1]]
             ]), 
             np.array(self.verticy - p.position)
         )
 
         sol: np.ndarray = np.array([solx, soly])
 
-        if ((0 <= solx[0] <= 1) and (-1 <= solx[1] <= 1)) or ((0 <= soly[0] <= 1) and (-1 <= soly[1] <= 1)):
+        if ((0 <= solx[0] <= 1) and (0 <= solx[1] <= 1)) or ((0 <= soly[0] <= 1) and (0 <= soly[1] <= 1)):
             return (True, sol)
         else:
             return (False, sol)

@@ -8,12 +8,13 @@ from src.matrix.data import (
 
 class PlayerMatrix:
     def __init__(self, m: list[list[float | int]] = [[0, 0], [0, 0]], width: int = 0) -> None:
+        """m contains first the direction, then the postition"""
         self.direction: np.ndarray = np.array(m[0]) # Guckrichtung
         self.position: np.ndarray = np.array(m[1]) # Position
-        self.pov: np.ndarray = np.add(self.direction / np.linalg.norm(self.direction), self.position) # Blickpunkt (einfache Vektoraddition von pos + dir; wofür die / 2, bzw was verändert das?)
+        self.pov: np.ndarray = np.add(self.direction / (2 * np.linalg.norm(self.direction)), self.position) # Blickpunkt (einfache Vektoraddition von pos + dir; wofür die / 2, bzw was verändert das?)
 
         self.FOVwidth: int = width # winkel, wie weit man nach links und rechts gucken kann
-        self.FOVpoints: np.ndarray = self.getFOVPoints()
+        self.FOVpoints: np.ndarray = self.getFOVPoints(1)
 
         self.kleft: bool = False
         self.kright: bool = False
@@ -22,7 +23,7 @@ class PlayerMatrix:
 
     def setDirection(self, direction: np.ndarray) -> np.ndarray:
         self.direction = direction
-        self.pov = np.add(self.direction / np.linalg.norm(self.direction), self.position)
+        self.pov = np.add(self.direction / (2 * np.linalg.norm(self.direction)), self.position)
         return self.direction
 
     def rotate(self, angle: int | float, direction: list[bool] = [False, False]) -> np.ndarray:
@@ -36,7 +37,7 @@ class PlayerMatrix:
         #print(f"Rotationsmatrix für eine Drehung von {angle} Grad: \n{r}")
 
         self.direction = self.getRotatedMatrix(r) # Multiplikation von den beiden Matrizen
-        self.pov = np.add(self.direction / np.linalg.norm(self.direction), self.position) # Neue Berechnung des POV, da sich die Richtung ändert
+        self.pov = np.add(self.direction / (2 * np.linalg.norm(self.direction)), self.position) # Neue Berechnung des POV, da sich die Richtung ändert
 
         #print(f"Neue Richtung: {self.direction}\n")
         return self.direction
@@ -61,12 +62,10 @@ class PlayerMatrix:
 
 
 
-    def drawChar(self, screen: pg.Surface, color: pg.Color, view: bool = True) -> None:
+    def drawChar(self, screen: pg.Surface, color: pg.Color, fov: bool, pov: bool) -> None:
         pg.draw.circle(screen, color, self.getPosition(), 5) # type: ignore
-        #pg.draw.circle(screen, color, self.getPosition(self.pov), 2) # type: ignore
-        if view:
-            pg.draw.line(screen, color, self.getPosition(), self.getPosition(self.pov), width=3) # type: ignore
-            pg.draw.polygon(screen, color, self.getFOVPointsToDraw(), 2) # type: ignore
+        if pov: pg.draw.line(screen, color, self.getPosition(), self.getPosition(self.pov), 3) # type: ignore
+        if fov: pg.draw.polygon(screen, color, self.getFOVPointsToDraw(), 2) # type: ignore
 
     def getFOVPoints(self, scale: int | None = None) -> np.ndarray:
         if scale is None: scale = 100
@@ -95,7 +94,7 @@ class PlayerMatrix:
         totalLength = round(np.linalg.norm(self.direction), 6) * round(np.linalg.norm(v), 6)
 
         acos = round(scaleProduct / totalLength, 5)
-        if acos > 1: math.floor(acos)
+        if acos > 1: math.floor(acos) # speichert nix, aber erzeugt (glaube ich) den error
         try:
             return round(math.degrees(math.acos(acos)), 3)
         except ValueError:
