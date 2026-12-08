@@ -1,5 +1,6 @@
 import pygame as pg # type: ignore
 
+TITEL = "Matrizen als Spiel"
 
 SCREEN_WIDTH = 700
 SCREEN_HEIGHT = 700

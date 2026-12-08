@@ -4,49 +4,23 @@ from src.matrix.playermatrix import PlayerMatrix
 from src.matrix.obstacle import Obstacle
 from src.matrix.data import (
     constants as c,
-    colours as co
+    colours as co,
+    functions as f
 )
-
-def getMovement(key: pg.key.ScancodeWrapper) -> None:
-    if key[pg.K_a]:
-        p.move((-.1, 0))
-    elif key[pg.K_d]:
-        p.move((.1, 0))
-    elif key[pg.K_w]:
-        p.move((0, .1))
-    elif key[pg.K_s]:
-        p.move((0, -.1))
-
-    elif key[pg.K_j]:
-        e.move((-.1, 0))
-    elif key[pg.K_l]:
-        e.move((.1, 0))
-    elif key[pg.K_i]:
-        e.move((0, .1))
-    elif key[pg.K_k]:
-        e.move((0, -.1))
 
 pg.init()
 
 screen: pg.Surface = pg.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_WIDTH))
-pg.display.set_caption("Koordinatensystem")
+pg.display.set_caption(c.TITEL)
 clock = pg.time.Clock()
 
 p = PlayerMatrix([[0, 1], [1, 1]], 90)
 e = PlayerMatrix([[-2, -1], [5, 3]], 30)
-o = Obstacle([[2, 2], [2, 0], [0, 2]])
-u = Obstacle([[4, 4],[-2, 0],[0, -2]])
+o = Obstacle([[2, 2], [1, 0], [0, 1]])
+u = Obstacle([[3, 3],[-1, 0],[0, -1]])
+f.buildObstacles()
 print(c.obstacles) # type: ignore
 
-def checkCollision(p: PlayerMatrix, e: PlayerMatrix) -> bool:
-    collide: int = 0
-    for obstacle in c.obstacles: # type: ignore
-        if obstacle.checkTwoPlayers(p, e)[0]: # type: ignore
-            collide += 1
-    if collide == 0:
-        return False
-    else:
-        return True
 
 #print(o.checkTwoPlayers(p, e))
 print(p.FOVpoints)
@@ -55,7 +29,7 @@ running: bool = True
 key_is_down: bool = False
 while running:
     #running = False
-    getMovement(pg.key.get_pressed())
+    f.getMovement(pg.key.get_pressed(), p, e)
     
     #EVENT HANDLER
     for event in pg.event.get():
@@ -96,7 +70,6 @@ while running:
             elif event.key == pg.K_o:
                 e.kright = False
 
-
     screen.fill(co.WHITE)
 
     pg.draw.line(screen, co.BLACK, (0, c.SCREEN_MID_HEIGHT), (c.SCREEN_WIDTH, c.SCREEN_MID_HEIGHT), 2)
@@ -104,13 +77,13 @@ while running:
 
     if e.checkIfPointInFOV(p.position):
         #print(o.checkTwoPlayers(e,p)[1])
-        if checkCollision(p, e):
+        if f.checkCollision(p, e):
             pg.draw.line(screen, co.BG, p.getPosition(), e.getPosition(), 2) # type: ignore
         else:
             pg.draw.line(screen, co.GREEN, p.getPosition(), e.getPosition(), 2) # type: ignore
 
     pInEFOV = False
-    if e.checkIfPointInFOV(p.position) and not checkCollision(p, e):
+    if e.checkIfPointInFOV(p.position) and not f.checkCollision(p, e):
         pInEFOV = True
         d: np.ndarray = p.position - e.position
         e.move(d / (np.linalg.norm(d) * 30))
