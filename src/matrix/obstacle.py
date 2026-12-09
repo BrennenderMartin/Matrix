@@ -7,12 +7,19 @@ from src.matrix.data import(
     colours as co
 )
 
+class Obstacles:
+    def __init__(self) -> None:
+        self.obstacles: list[Obstacle] = []
+
 class Obstacle:
-    def __init__(self, verticies: list[list[float | int]]) -> None:
+    def __init__(self, verticies: list[list[float | int]], color: pg.Color = pg.Color("#000000")) -> None:
         self.verticy: np.ndarray = np.array(verticies[0])
         self.directionx: np.ndarray = np.array(verticies[1])
         self.directiony: np.ndarray = np.array(verticies[2])
-        c.obstacles.append(self) # type: ignore
+        self.color: pg.Color = color
+
+    def __repr__(self) -> str:
+        return f"{self.verticy}"
 
 
 
@@ -32,8 +39,8 @@ class Obstacle:
     
     def getPosition(self, vector: np.ndarray) -> np.ndarray:
         return np.array([
-            c.SCREEN_MID_WIDTH + vector[0] * 100,
-            c.SCREEN_MID_HEIGHT - vector[1] * 100
+            vector[0] * 50,
+            c.SCREEN_HEIGHT - vector[1] * 50
         ])
 
 

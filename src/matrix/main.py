@@ -1,7 +1,7 @@
 import pygame as pg
 import numpy as np
 from src.matrix.playermatrix import PlayerMatrix
-from src.matrix.obstacle import Obstacle
+from src.matrix.obstacle import Obstacles
 from src.matrix.data import (
     constants as c,
     colours as co,
@@ -10,20 +10,19 @@ from src.matrix.data import (
 
 pg.init()
 
-screen: pg.Surface = pg.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_WIDTH))
+screen: pg.Surface = pg.display.set_mode((c.SCREEN_WIDTH, c.SCREEN_HEIGHT))
 pg.display.set_caption(c.TITEL)
 clock = pg.time.Clock()
 
-p = PlayerMatrix([[0, 1], [1, 1]], 90)
-e = PlayerMatrix([[-2, -1], [5, 3]], 30)
-o = Obstacle([[2, 2], [1, 0], [0, 1]])
-u = Obstacle([[3, 3],[-1, 0],[0, -1]])
-f.buildObstacles()
-print(c.obstacles) # type: ignore
+p = PlayerMatrix([[0, 1], [2, 2]], 90)
+e = PlayerMatrix([[-2, -1], [5, 4]], 30)
+ol = Obstacles()
+f.buildObstacles(ol)
+print(ol.obstacles) # type: ignore
 
 
 #print(o.checkTwoPlayers(p, e))
-print(p.FOVpoints)
+#print(p.FOVpoints)
 
 running: bool = True
 key_is_down: bool = False
@@ -33,8 +32,7 @@ while running:
     
     #EVENT HANDLER
     for event in pg.event.get():
-        if event.type == pg.QUIT:
-            running = False
+        if event.type == pg.QUIT: running = False
         
         elif event.type == pg.KEYDOWN:
             if event.key == pg.K_SPACE and not key_is_down:
@@ -72,18 +70,17 @@ while running:
 
     screen.fill(co.WHITE)
 
-    pg.draw.line(screen, co.BLACK, (0, c.SCREEN_MID_HEIGHT), (c.SCREEN_WIDTH, c.SCREEN_MID_HEIGHT), 2)
-    pg.draw.line(screen, co.BLACK, (c.SCREEN_MID_WIDTH, 0), (c.SCREEN_MID_WIDTH, c.SCREEN_HEIGHT), 2)
+    #pg.draw.line(screen, co.BLACK, (0, c.SCREEN_MID_HEIGHT), (c.SCREEN_WIDTH, c.SCREEN_MID_HEIGHT), 2)
+    #pg.draw.line(screen, co.BLACK, (c.SCREEN_MID_WIDTH, 0), (c.SCREEN_MID_WIDTH, c.SCREEN_HEIGHT), 2)
 
     if e.checkIfPointInFOV(p.position):
-        #print(o.checkTwoPlayers(e,p)[1])
-        if f.checkCollision(p, e):
+        if f.checkCollision(ol, p, e):
             pg.draw.line(screen, co.BG, p.getPosition(), e.getPosition(), 2) # type: ignore
         else:
             pg.draw.line(screen, co.GREEN, p.getPosition(), e.getPosition(), 2) # type: ignore
 
     pInEFOV = False
-    if e.checkIfPointInFOV(p.position) and not f.checkCollision(p, e):
+    if e.checkIfPointInFOV(p.position) and not f.checkCollision(ol, p, e):
         pInEFOV = True
         d: np.ndarray = p.position - e.position
         e.move(d / (np.linalg.norm(d) * 30))
@@ -93,8 +90,7 @@ while running:
 
     p.drawChar(screen, co.BLUE, fov=False, pov=True)
     e.drawChar(screen, co.PINK, fov=True, pov=False)
-    o.draw(screen, co.OBST1)
-    u.draw(screen, co.OBST2)
+    f.drawObstacles(ol, screen)
     
     """
     print(p.checkIfPointInFOV(e.position))

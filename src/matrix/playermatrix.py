@@ -1,9 +1,9 @@
 import numpy as np 
 import math
+import random
 import pygame as pg
 from src.matrix.data import (
-    constants as c,
-    colours as co # type: ignore
+    constants as c
 )
 
 class PlayerMatrix:
@@ -62,7 +62,7 @@ class PlayerMatrix:
 
 
 
-    def drawChar(self, screen: pg.Surface, color: pg.Color, fov: bool, pov: bool) -> None:
+    def drawChar(self, screen: pg.Surface, color: pg.Color, fov: bool = False, pov: bool = False) -> None:
         pg.draw.circle(screen, color, self.getPosition(), 5) # type: ignore
         if pov: pg.draw.line(screen, color, self.getPosition(), self.getPosition(self.pov), 3) # type: ignore
         if fov: pg.draw.polygon(screen, color, self.getFOVPointsToDraw(), 2) # type: ignore
@@ -81,8 +81,8 @@ class PlayerMatrix:
     def getPosition(self, vector: np.ndarray | None = None) -> np.ndarray:
         if vector is None: vector = self.position
         return np.array([
-            c.SCREEN_MID_WIDTH + vector[0] * 100,
-            c.SCREEN_MID_HEIGHT - vector[1] * 100
+            vector[0] * 50,
+            c.SCREEN_HEIGHT - vector[1] * 50
         ])
 
 
@@ -106,9 +106,12 @@ class PlayerMatrix:
 
 
 if "__main__" == __name__:
+    """
     p = PlayerMatrix([[0, 1], [1, 1]], 30)
     print(p.rotate(-30))
     print(p.checkAngle(np.array([3, 3])))
+    """
+    print(hex(random.randint(0, 255))[2:])
 
 """
 ToDo:

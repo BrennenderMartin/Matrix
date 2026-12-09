@@ -23,7 +23,7 @@ dev-dependencies = []
 
 [tool.rye.scripts]
 player = "python -m src.matrix.playermatrix"
-main = "python -m src.matrix.coordinates"
+main = "python -m src.matrix.main"
 
 [tool.hatch.metadata]
 allow-direct-references = true
