@@ -20,17 +20,14 @@ ol = Obstacles()
 f.buildObstacles(ol)
 print(ol.obstacles) # type: ignore
 
-
 #print(o.checkTwoPlayers(p, e))
 #print(p.FOVpoints)
 
 running: bool = True
 key_is_down: bool = False
 while running:
-    #running = False
-    f.getMovement(pg.key.get_pressed(), p, e)
-    
     #EVENT HANDLER
+    f.getMovement(pg.key.get_pressed(), p, e)
     for event in pg.event.get():
         if event.type == pg.QUIT: running = False
         
@@ -88,9 +85,10 @@ while running:
             pInEFOV = False
             e.setDirection(p.position - e.position)
 
-    p.drawChar(screen, co.BLUE, fov=False, pov=True)
-    e.drawChar(screen, co.PINK, fov=True, pov=False)
     f.drawObstacles(ol, screen)
+    p.drawChar(screen, co.BLUE)
+    e.drawChar(screen, co.PINK, fov=True)
+    
     
     """
     print(p.checkIfPointInFOV(e.position))
